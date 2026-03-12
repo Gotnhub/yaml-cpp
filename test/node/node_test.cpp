@@ -294,6 +294,26 @@ TEST(NodeTest, UndefinedConstNodeWithFallback) {
   EXPECT_EQ(cn["undefined"].as<int>(3), 3);
 }
 
+TEST(NodeTest, IntoWithDefinedNode) {
+  Node node = Node(42);
+  int value = 0;
+  EXPECT_TRUE(node.into(value));
+  EXPECT_EQ(42, value);
+}
+
+TEST(NodeTest, IntoWithUndefinedNode) {
+  Node node;
+  int value = 100;
+  EXPECT_FALSE(node["undefined"].into(value));
+  EXPECT_EQ(100, value);
+}
+
+TEST(NodeTest, IntoWithTypeMismatch) {
+  Node node = Node("not an int");
+  int value = 0;
+  EXPECT_THROW(node.into(value), RepresentationException);
+}
+
 TEST(NodeTest, MapIteratorWithUndefinedValues) {
   Node node;
   node["key"] = "value";
