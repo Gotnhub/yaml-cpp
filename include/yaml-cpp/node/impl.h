@@ -171,6 +171,19 @@ inline T Node::as(const S& fallback) const {
   return as_if<T, S>(*this)(fallback);
 }
 
+template <typename T>
+inline bool Node::into(T& value) const {
+  if (!m_isValid || !m_pNode || !m_pNode->is_defined())
+    return false;
+
+  T temp;
+  if (convert<T>::decode(*this, temp)) {
+    value = std::move(temp);
+    return true;
+  }
+  throw TypedBadConversion<T>(Mark());
+}
+
 inline const std::string& Node::Scalar() const {
   if (!m_isValid)
     throw InvalidNode(m_invalidKey);

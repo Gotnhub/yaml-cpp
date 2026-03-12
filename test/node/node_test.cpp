@@ -885,5 +885,56 @@ TEST_F(NodeEmitterTest, RobustAgainstLocale) {
   ExpectOutput("- 1.5\n- 2.25\n- 3.125\n- 123456789", node);
 }
 
+TEST(NodeTest, IntoDefinedNodeSuccess) {
+  Node node = Node(42);
+  int value = 0;
+  EXPECT_TRUE(node.into(value));
+  EXPECT_EQ(42, value);
+}
+
+TEST(NodeTest, IntoUndefinedNodeKeepDefault) {
+  Node node;
+  node["key"] = "value";
+  int value = 99;
+  EXPECT_FALSE(node["missing"].into(value));
+  EXPECT_EQ(99, value);
+}
+
+TEST(NodeTest, IntoDefinedNodeWrongTypeThrows) {
+  Node node = Node("not a number");
+  int value = 0;
+  EXPECT_THROW(node.into(value), TypedBadConversion<int>);
+}
+
+TEST(NodeTest, IntoStringSuccess) {
+  Node node = Node("hello");
+  std::string value;
+  EXPECT_TRUE(node.into(value));
+  EXPECT_EQ("hello", value);
+}
+
+TEST(NodeTest, IntoStringWrongTypeThrows) {
+  Node node;
+  node["key"] = 123;
+  node["list"].push_back(1);
+  node["list"].push_back(2);
+  std::string value;
+  EXPECT_THROW(node["list"].into(value), TypedBadConversion<std::string>);
+}
+
+TEST(NodeTest, IntoDoubleSuccess) {
+  Node node = Node(3.14159);
+  double value = 0.0;
+  EXPECT_TRUE(node.into(value));
+  EXPECT_DOUBLE_EQ(3.14159, value);
+}
+
+TEST(NodeTest, IntoBoolSuccess) {
+  Node node = Node(true);
+  bool value = false;
+  EXPECT_TRUE(node.into(value));
+  EXPECT_TRUE(value);
+}
+
 }
 }
