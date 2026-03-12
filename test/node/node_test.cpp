@@ -885,5 +885,66 @@ TEST_F(NodeEmitterTest, RobustAgainstLocale) {
   ExpectOutput("- 1.5\n- 2.25\n- 3.125\n- 123456789", node);
 }
 
+TEST(NodeTest, IntoSuccess) {
+  Node node;
+  node["key"] = 42;
+  int value = 0;
+  EXPECT_TRUE(node["key"].into(value));
+  EXPECT_EQ(42, value);
+}
+
+TEST(NodeTest, IntoUndefinedNodeKeepsDefault) {
+  Node node;
+  node["key"] = "value";
+  int value = 100;
+  EXPECT_FALSE(node["undefined"].into(value));
+  EXPECT_EQ(100, value);
+}
+
+TEST(NodeTest, IntoTypeMismatchThrows) {
+  Node node;
+  node["key"] = "not an int";
+  int value = 0;
+  EXPECT_THROW(node["key"].into(value), TypedBadConversion<int>);
+}
+
+TEST(NodeTest, IntoWithString) {
+  Node node;
+  node["name"] = "Alice";
+  std::string name = "default";
+  EXPECT_TRUE(node["name"].into(name));
+  EXPECT_EQ("Alice", name);
+}
+
+TEST(NodeTest, IntoStringUndefinedKeepsDefault) {
+  Node node;
+  std::string name = "default";
+  EXPECT_FALSE(node["undefined"].into(name));
+  EXPECT_EQ("default", name);
+}
+
+TEST(NodeTest, IntoWithBool) {
+  Node node;
+  node["flag"] = true;
+  bool flag = false;
+  EXPECT_TRUE(node["flag"].into(flag));
+  EXPECT_TRUE(flag);
+}
+
+TEST(NodeTest, IntoWithDouble) {
+  Node node;
+  node["pi"] = 3.14159;
+  double pi = 0.0;
+  EXPECT_TRUE(node["pi"].into(pi));
+  EXPECT_DOUBLE_EQ(3.14159, pi);
+}
+
+TEST(NodeTest, IntoNullNodeThrows) {
+  Node node;
+  node["null_key"] = Null;
+  int value = 100;
+  EXPECT_THROW(node["null_key"].into(value), TypedBadConversion<int>);
+}
+
 }
 }
